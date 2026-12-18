@@ -30,7 +30,7 @@ export class ChartScene {
       if (i < run.T && open > 0.01) {
         const p = ahead[i], x = X(i + 1), now = run.X[i], next = run.X[i + 1]; let top = 0; for (const z of p) top = Math.max(top, z); const reach = 2.2 / top ** 0.5 * open, wide = clamp(0.6 * H * px / D, 3, 13);
         for (let v = 0; v <= D; v++) if (p[v] > 1e-4) { const hit = v === next, al = one * (hit ? 1 - ramp(u, 0.93, 1) : (1 - 0.7 * send) * (1 - glide)), ink = v > now ? INK.one : v < now ? INK.zero : SAND; g.line(out(x, Y(v), 0), out(x, Y(v), Math.max(0.03, p[v] * reach)), hit && send > 0.9 ? INK.gold : ink, 0.95 * al, { width: wide, soft: 0.3 }); }
-        const most = p.indexOf(top); if (!o.plain) g.label('most', out(x, Y(most), top * reach), top < 0.0095 ? top.toFixed(3) : top.toFixed(2), { color: 'rgba(246,243,236,.8)', x: 1, dx: -7, alpha: one * open * (1 - send) });
+        const most = p.indexOf(top); if (!o.plain) g.label('most', out(x, Y(most), top * reach), top < 0.0095 ? (top + 1e-9).toFixed(3) : (top + 1e-9).toFixed(2), { color: 'rgba(246,243,236,.8)', x: 1, dx: -7, alpha: one * open * (1 - send) });
         g.dashed(at(i, now), [lerp(X(i), x, open), Y(now), 0], INK.gold, 0.95 * one * (1 - glide), { width: 2.2, gap: 0.24 }); g.ball([x, Y(now), 0], 4.6, INK.gold, one * ramp(open, 0.7, 1) * (1 - glide));
         if (glide > 0) g.line(at(i, now), [X(c), Y(lerp(now, next, glide)), 0], INK.gold, one, { width: 4, soft: 0.4 });
       }

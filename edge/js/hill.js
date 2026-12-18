@@ -17,7 +17,7 @@ export class HillScene {
     const { t, p, bits, D, O, m, other, dt } = o, { i, u, ask, decide, glide } = phase(t), k = g.still ? 1 : 1 - Math.exp(-dt * 5);
     // the range of values worth showing
     let lo = Math.min(...m, ...other.slice(1)), hi = Math.max(...m, ...other.slice(1)); for (const d of o.many ? [D[0]] : D) for (let v = 0; v < V; v++) if (d[v] > 6e-3) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    if (o.many && o.crowd) { o.crowd.ends.forEach((s, v) => { if (s > 0) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); } lo -= 0.6; hi += 0.6; if (o.palette) { lo = 0; hi -= 0.15; } else if (hi - lo < 3.6) { const c = (hi + lo) / 2; lo = c - 1.8; hi = c + 1.8; }
+    if (o.many && o.crowd) { o.crowd.ends.forEach((s, v) => { if (s > 0) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); if (o.crowd.high !== undefined) { lo = Math.min(lo, o.crowd.low); hi = Math.max(hi, o.crowd.high); } } lo -= 0.6; hi += 0.6; if (o.palette) { lo = 0; hi -= 0.15; } else if (hi - lo < 3.6) { const c = (hi + lo) / 2; lo = c - 1.8; hi = c + 1.8; } if (lo < -0.6) { hi -= lo + 0.6; lo = -0.6; }
     if (this.lo === null || g.still) { this.lo = lo; this.hi = hi; } this.lo += (lo - this.lo) * k; this.hi += (hi - this.hi) * k; this.many += ((o.many ? 1 : 0) - this.many) * k; if (this.hue === null || g.still) this.hue = o.palette ? 1 : 0; this.hue += ((o.palette ? 1 : 0) - this.hue) * k; const hue = this.hue, tint = v => mixInk(SAND, COLOURS[clamp(v - 1, 0, 6)], hue);
     // shapes follow the numbers smoothly when the statistic or p changes
     if (!this.seen || g.still || o.fresh) this.seen = { D: D.map(d => d.slice()), O: O.map(d => d && d.slice()), m: m.slice(), other: other.slice() };
@@ -60,19 +60,20 @@ export class HillScene {
       if (!few) for (let v = v0; v < v1; v++) if (inside(v) && inside(v + 1)) g.quad([x, Y(v), 0], [x, Y(v + 1), 0], top(x, shape, v + 1, now), top(x, shape, v, now), SAND, 0.05 * one);
       for (let v = v0; v <= v1; v++) { if (!inside(v)) continue; const y = Y(v), zb = no[v] * (1 - p) * nb * now, za = yes[v] * p * ya * now, base = tint(v), inkA = mixInk(base, INK.yes, f), inkB = mixInk(base, INK.no, f); if (zb > 0.004) g.line(out(x, y, 0), out(x, y, zb), inkB, 0.95 * an, { width: wide, soft: 0.3 }); if (za > 0.004) g.line(out(x, y, zb), out(x, y, zb + za), inkA, 0.95 * ay, { width: wide, soft: 0.3 }); }
       if (!few) edge(x, shape, now, SAND, 0.6 * one, 1.6);
+      let best = v0; for (let v = v0; v <= v1; v++) if (shape[v] > shape[best]) best = v; if (o.word) g.label('most', out(x, Y(best), shape[best] * now), (Math.max(...D[i]) + 1e-9).toFixed(2),   /* the number is exact; only the bar eases */ { color: 'rgba(246,243,236,.8)', x: 1, dx: -8, dy: 4, alpha: one * ramp(ask, 0.3, 1) * (1 - decide) });
     }
     if (one > 0.01 && i === M) { const v = Math.round(S.m[M]), z = S.D[M][v] * F[M], end = mixInk(INK.gold, COLOURS[clamp(v - 1, 0, 6)], hue); g.line(out(x, Y(v), 0), out(x, Y(v), z), end, one, { width: wide, soft: 0.3 }); g.ball(out(x, Y(v), z), wide / 2 + 1, end, one); g.dot(out(x, Y(v), 0), 60, INK.gold, 0.4 * one, 1); }
 
     // ---- the two possible next values ----
     if (i < M && ask > 0.01 && one > 0.01) {
       const from = at(i, S.m[i]), yv = bits[i] ? S.m[i + 1] : S.other[i + 1], nv = bits[i] ? S.other[i + 1] : S.m[i + 1], push = Math.max(0, 24 - (Y(yv) - Y(nv)) * px) / 2;
-      for (const [val, ink, w, word, hit, dy] of [[nv, INK.no, 1 - p, 'no', !won, push], [yv, INK.yes, p, 'yes', won, -push]]) { const exact = hit ? m[i + 1] : other[i + 1]; const part = Math.max(0, 0.075 - (Y(yv) - Y(nv)) / 2) * (word === 'yes' ? 1 : -1), end = at(i + 1, val), al = one * ask * (hit ? 1 - glide : 1 - 0.6 * decide), tip = mix(from, end, ask); end[1] += part; tip[1] += part; g.line([from[0], from[1] + part, 0], tip, ink, al, { width: 2 + 8 * w * (1 - 0.85 * decide), soft: 0.45 }); g.ball(tip, 5, ink, al); g.label(word, end, `${((word === 'yes' ? o.ones : o.zeros) || [])[i + 1] || ''}&emsp;${exact.toFixed(2)}`, { color: ink, alpha: one * ramp(ask, 0.5, 1) * (1 - decide), x: 0, dx: 14, dy }); }
+      for (const [val, ink, w, word, hit, dy] of [[nv, INK.no, 1 - p, 'no', !won, push], [yv, INK.yes, p, 'yes', won, -push]]) { const exact = hit ? m[i + 1] : other[i + 1]; const part = Math.max(0, 0.075 - (Y(yv) - Y(nv)) / 2) * (word === 'yes' ? 1 : -1), end = at(i + 1, val), al = one * ask * (hit ? 1 - glide : 1 - 0.6 * decide), tip = mix(from, end, ask); end[1] += part; tip[1] += part; g.line([from[0], from[1] + part, 0], tip, ink, al, { width: 2 + 8 * w * (1 - 0.85 * decide), soft: 0.45 }); g.ball(tip, 5, ink, al); g.label(word, end, `${((word === 'yes' ? o.ones : o.zeros) || [])[i + 1] || ''}&emsp;${exact.toFixed(2)}`, { color: ink, alpha: one * ramp(ask, 0.5, 1) * (1 - decide), x: 1, dx: -4, dy: dy + (word === 'yes' ? -15 : 15) }); }
     }
     if (one > 0.01) g.ball(here, 7, INK.gold, one);
 
     // ---- many graphs at once ----
     if (all > 0.01 && o.crowd) {
-      const { steps, av, ends } = o.crowd, end = Math.min(M, i + u), done = ramp(t, M - 1.5, M);
+      const { steps, av, ends } = o.crowd, end = Math.min(M, i + glide), done = ramp(t, M - 1.5, M);
       for (const [j, a, b, share2] of steps) { if (j >= end) break; const f = Math.min(1, end - j), y0 = Y(a), y1 = Y(lerp(a, b, f)); if (Math.max(y0, y1) < H / 2 + 0.05 && Math.min(y0, y1) > -H / 2 - 0.05) g.line([X(j), y0, 0], [X(j + f), y1, 0], SAND, all * Math.min(0.85, 0.07 + 1.5 * share2), { width: 1.3 }); }
       bars(X(0), S.D[0], F[0], SAND, 0.8 * all, wide); if (done > 0.01) bars(X(M), ends, F[0] * done, SAND, 0.8 * all, wide); if (!few) { edge(X(0), S.D[0], F[0], INK.line, 0.8 * all, 1.8); edge(X(M), S.D[0], F[0], INK.line, done * all, 1.8); }
       for (let j = 0; j < end; j++) { const f = Math.min(1, end - j); g.line(at(j, S.m[j]), [X(j + f), Y(lerp(S.m[j], S.m[j + 1], f)), 0], INK.yes, all, { width: 2.4, soft: 0.4 }); }

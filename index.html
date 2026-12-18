@@ -9,6 +9,10 @@
 <script src="lib/vendor/katex/katex.min.js"></script>
 <style>
 body { min-height: 100%; height: auto; padding: clamp(28px, 6vh, 64px) clamp(20px, 4.4vw, 72px) 40px; background: radial-gradient(120% 80% at 50% 0%, #20271b 0%, var(--page) 60%); }
+/* the top row: back to Experiments on the left, as on the other Experiments sites; the homepage and the other research page on the right */
+.top { position: absolute; top: clamp(14px, 2.6vh, 26px); left: clamp(20px, 4.4vw, 72px); right: clamp(20px, 4.4vw, 72px); display: flex; justify-content: space-between; align-items: baseline; gap: 22px; white-space: nowrap; } .out { display: flex; gap: 22px; }
+.wordmark { font: 400 13px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .02em; color: var(--ink2); transition: color .16s; } .wordmark:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .top { position: static; flex-wrap: wrap; gap: 8px 18px; margin: -8px 0 18px; } .out { flex-wrap: wrap; gap: 8px 18px; } }
 h1 { margin: 0 0 clamp(22px, 4.6vh, 46px); font: 300 clamp(44px, 6.6vw, 98px)/1 Newsreader, Georgia, serif; letter-spacing: -.018em; }
 .tiles { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .tile { position: relative; display: block; min-height: clamp(380px, 62vh, 640px); border-radius: 8px; overflow: hidden; background: radial-gradient(100% 90% at 50% 40%, #1d2419 0%, var(--window) 72%); box-shadow: 0 0 0 1px var(--edge); transition: box-shadow .3s, transform .5s var(--ease); }
@@ -19,11 +23,12 @@ h1 { margin: 0 0 clamp(22px, 4.6vh, 46px); font: 300 clamp(44px, 6.6vw, 98px)/1 
 </style>
 </head>
 <body>
+<div class="top"><a class="wordmark" href="https://blamichhane314.github.io/experiments/">Experiments</a><nav class="out" aria-label="Other pages"><a class="quiet" href="https://blamichhane314.github.io/">Bishal Lamichhane</a><a class="quiet" href="https://blamichhane314.github.io/autoregressive-graph-generation/#/architecture">Autoregressive graph generation</a></nav></div>
 <h1>Stochastic Processes</h1>
 <nav class="tiles">
   <a class="tile" href="sir/" id="sir"><div class="whole"><canvas></canvas><div class="tags"></div></div><div class="name"><h2>SIR example</h2><p>Three states, and what their complex eigenvectors do</p></div></a>
   <a class="tile" href="edge/" id="edge"><div class="half"><canvas></canvas><div class="tags"></div></div><div class="half"><canvas></canvas><div class="tags"></div></div><div class="name"><h2>Edge exposure</h2><p>A random graph, one pair at a time, with the Doob martingale</p></div></a>
-  <a class="tile" href="opinion/" id="opinion"><div class="half"><canvas></canvas><div class="tags"></div></div><div class="half"><canvas></canvas><div class="tags"></div></div><div class="name"><h2>Opinion dynamics</h2><p>Agents that copy their neighbors, and the martingale of the voter model</p></div></a>
+  <a class="tile" href="opinion/" id="opinion"><div class="half"><canvas></canvas><div class="tags"></div></div><div class="half"><canvas></canvas><div class="tags"></div></div><div class="name"><h2>Opinion dynamics</h2><p>Agents that emulate a neighbor in each round, and the martingale of the voter model</p></div></a>
 </nav>
 <script type="module">
 import { Stage } from './lib/stage.js';

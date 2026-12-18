@@ -18,10 +18,10 @@ export function arms(turn) { for (let q = 2; q <= 13; q++) { const p = turn / TA
 export class PatternScene {
   constructor(stage) { this.g = stage; this.s = 1; }
   jumps(o) {      // how far the slider goes: 10 or so jumps, then a zoom of a million, or 600 jumps
-    const { lr } = plane(o.a); if (lr > -1e-5) return 24; return Math.min(600, Math.log(0.14) / lr + Math.log(1e6) / -lr);
+    const { lr } = plane(o.a); if (lr > -1e-12) return 24; return Math.min(600, Math.log(0.14) / lr + Math.log(1e6) / -lr);
   }
   one(o) {
-    const g = this.g, al = 1, { a, f } = o, Q = plane(a), still = Q.lr > -1e-5, n = f * this.jumps(o), s = this.s, whole = Math.floor(n + 1e-9), part = ease(Math.min(1, (n - whole) / 0.72));
+    const g = this.g, al = 1, { a, f } = o, Q = plane(a), still = Q.lr > -1e-12, n = f * this.jumps(o), s = this.s, whole = Math.floor(n + 1e-9), part = ease(Math.min(1, (n - whole) / 0.72));
     const u = still ? -9 : (n * -Q.lr + Math.log(0.14)), lz = u < -0.6 ? 0 : u > 0.6 ? u : (u + 0.6) ** 2 / 2.4, far = 2.7;
     const at = k => { const r = L * Math.exp(s * (Q.lr * k + lz)), w = Q.k + Q.turn * k; return [r * Math.cos(w), r * Math.sin(w), 0]; };
     const hue = k => { const w = ((Q.k + Q.turn * k - Math.PI / 2) % TAU + TAU) % TAU, i = Q.turn, r = TAU - Q.turn;      // S at 0, I after one turn the other way round, R before it
