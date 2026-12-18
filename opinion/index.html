@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opinion dynamics</title>
+<link rel="stylesheet" href="../lib/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../lib/base.css">
+<script src="../lib/vendor/katex/katex.min.js"></script>
+<style>
+html, body { overflow: hidden; }
+main { flex: 1; min-height: 0; position: relative; display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); margin: 0 12px; border-radius: 6px 6px 0 0; overflow: hidden; background: radial-gradient(90% 90% at 52% 42%, #1c2319 0%, var(--window) 70%); }
+.pane { position: relative; min-width: 0; min-height: 0; } .pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#net .tag { font: 500 13.5px Geist, sans-serif; } #net .tag[data-k^=f] { font-size: 17px; text-shadow: 0 0 8px var(--window), 0 0 3px var(--window); } #chart .tag { font: 16px KaTeX_Main, serif; text-shadow: 0 0 6px var(--window), 0 0 3px var(--window), 0 0 12px var(--window); } #chart .tag[data-k^=t]:not([data-k=top]) { font-size: 13px; } #chart .tag:is([data-k=won], [data-k=lost], [data-k=most]) { font: 14px Geist, sans-serif; } #chart .tag:is([data-k=all1], [data-k=all0]) { font-size: 13.5px; white-space: nowrap; }
+#key { position: absolute; z-index: 2; left: 26px; top: 20px; display: flex; gap: 20px; font: 14px Geist, sans-serif; color: var(--ink2); } #key span { display: flex; align-items: center; gap: 8px; } #key i { width: 13px; height: 13px; border-radius: 50%; } #key .one i { background: var(--yes); } #key .zero i { background: var(--no); }
+#note { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 14px; margin: 0; text-align: center; font-size: 15px; line-height: 1.5; color: rgba(246,243,236,.92); pointer-events: none; text-wrap: balance; } #note .katex { font-size: 1.1em; white-space: nowrap; } #note .y { color: var(--yes); } body:not([data-view=definition]):not([data-view=proof]) #note, body:is([data-view=definition], [data-view=proof]) #count { display: none; }
+#count { position: absolute; z-index: 2; left: 0; right: 0; bottom: 20px; text-align: center; pointer-events: none; } #count .katex { font-size: 1.36em; } #count .g { color: var(--gold); } #count .y { color: var(--yes); }
+#math { position: absolute; z-index: 2; left: 8px; top: 18px; pointer-events: none; } #math > div { min-height: 38px; white-space: nowrap; } #math .big .katex { font-size: 1.5em; } #math .mid .katex { font-size: 1.2em; } #math .g { color: var(--gold); } #math .y { color: var(--yes); } #math #m2.tall { min-height: 62px; display: flex; align-items: center; }
+footer { flex: none; margin: 0 12px 12px; padding: 12px 20px 16px; border-radius: 0 0 6px 6px; background: var(--window); }
+#title { margin: 0; min-height: 32px; font: 300 27px/1.15 Newsreader, Georgia, serif; }
+#say { max-width: 1120px; min-height: 48px; margin: 4px 0 12px; font-size: 15.5px; line-height: 1.55; color: rgba(246,243,236,.92); text-wrap: pretty; } #say .katex { font-size: 1.1em; white-space: nowrap; }
+.bar { display: flex; align-items: center; gap: 14px; }
+/* the opinions of all agents, one column for each time */
+#row { flex: 1; min-width: 0; height: 68px; display: flex; gap: 3px; touch-action: none; cursor: pointer; user-select: none; } #row .cell { flex: 1 1 0; min-width: 0; max-width: 74px; padding: 0; text-align: center; border-radius: 3px; }
+#row .cell i { display: block; height: 5px; margin-bottom: 2px; border-radius: 1px; background: rgba(246,243,236,.1); transition: background .25s; } #row .one { background: var(--yes) !important; } #row .zero { background: rgba(242,118,90,.62) !important; } #row .cell:hover i { background: rgba(246,243,236,.24); } #row .cell span { display: block; margin-top: 3px; font: 12px/1 KaTeX_Main, serif; color: var(--ink3); white-space: nowrap; } #row .now span { color: var(--gold); } #row .now { box-shadow: 0 0 0 1.5px var(--gold); } #row.dense { gap: 1px; }
+/* the rounds needed, over all runs */
+#hist { flex: 1; min-width: 0; height: 68px; display: flex; gap: 2px; align-items: flex-end; } #hist div { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; } #hist b { flex: none; align-self: flex-end; margin: 0 6px 0 8px; line-height: 1; color: var(--ink2); } #hist i { width: 100%; opacity: .16; background: var(--gold); border-radius: 2px 2px 0 0; transform-origin: bottom; transition: opacity .3s; } #hist .on i { opacity: 1; } #hist span { flex: none; height: 15px; padding-top: 3px; font: 12px/1 KaTeX_Main, serif; color: var(--ink3); white-space: nowrap; }
+body:not([data-view=agree]) #hist, body[data-view=agree] :is(#row, #rerun) { display: none; }
+.soft { flex: none; height: 34px; padding: 0 14px; border-radius: 17px; white-space: nowrap; background: var(--wash); color: var(--ink); font-size: 13.5px; transition: background .16s; } .soft:hover { background: rgba(246,243,236,.15); }
+.read { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center; align-items: flex-start; max-width: 720px; padding: 20px 40px 20px 14px; overflow-y: auto; font-size: 18px; line-height: 1.62; color: rgba(246,243,236,.94); } .read h2 { margin: 0 0 12px; font: 300 42px/1.1 Newsreader, Georgia, serif; color: var(--ink); } .read p { margin: 0 0 13px; text-wrap: pretty; } .read .katex { font-size: 1.08em; white-space: nowrap; } .read .eq { margin: 6px 0 18px; } .read .eq .katex { font-size: 1.6em; color: var(--ink); }
+.read .pic { font-size: .9em; color: var(--ink2); } .read .src { font-size: 13px; color: var(--ink3); border-bottom: 1px solid var(--edge); } .read .src:hover { color: var(--ink); } .next { margin-top: 24px; height: 42px; padding: 0 22px; border-radius: 21px; background: var(--ink); color: var(--page); font-size: 15px; transition: transform .16s var(--ease); } .next:hover { transform: translateY(-1px); }
+#steps { align-self: stretch; margin: 2px 0 16px; } #steps button { display: block; width: 100%; padding: 8px 14px 9px; border-radius: 6px; text-align: left; transition: background .25s; } #steps button:hover { background: rgba(246,243,236,.04); } #steps button[aria-pressed=true] { background: rgba(246,243,236,.1); } #steps .f { display: block; opacity: .55; transition: opacity .25s; } #steps .f .katex { font-size: 1.14em; } #steps [aria-pressed=true] .f { opacity: 1; } #steps .why { display: block; margin-top: 2px; font-size: 14.5px; line-height: 1.45; color: var(--ink3); } #steps [aria-pressed=true] .why { color: var(--ink2); }
+body:is([data-view=definition], [data-view=proof]) :is(#math, footer) { display: none; } body:is([data-view=definition], [data-view=proof]) #chart :is(canvas, .tags) { visibility: hidden; } body:is([data-view=definition], [data-view=proof]) main { margin-bottom: 12px; border-radius: 6px; } body[data-view=definition] #definition, body[data-view=proof] #proof { display: flex; }
+@media (max-width: 1240px) and (min-width: 1001px) { #math .big .katex { font-size: 1.26em; } #math .mid .katex { font-size: 1.06em; } }
+/* a narrow window, such as a side pane: the network above, the martingale below */
+@media (max-width: 1000px) {
+  html, body { overflow: auto; } body { min-height: 860px; } header { gap: 14px; padding: 0 16px; } header .home { font-size: 15px; } header h1 { font-size: 21px; } header .quiet { display: none; } .seg button { padding: 0 9px; }
+  main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42fr) minmax(0, 58fr); } body:is([data-view=definition], [data-view=proof]) main { grid-template-rows: minmax(0, 38fr) minmax(0, 62fr); }
+  #key { left: 20px; top: 12px; flex-direction: column; gap: 4px; } #count { left: 20px; right: auto; top: 70px; bottom: auto; width: 232px; text-align: left; line-height: 2.5; } #count .katex { font-size: 1.12em; white-space: normal; } #note { bottom: 8px; font-size: 14.5px; }
+  #steps .why { display: none; } #steps [aria-pressed=true] .why { display: block; } #row { height: 60px; } #row .cell i { height: 4px; } #math { left: 20px; top: 4px; } #math > div { min-height: 31px; } #math .big .katex { font-size: 1.24em; } #math .mid .katex { font-size: 1.04em; } #math #m2.tall { min-height: 50px; }
+  footer { padding: 10px 16px 14px; } #title { font-size: 23px; min-height: 28px; } #say { font-size: 14.5px; min-height: 46px; margin: 2px 0 8px; } .bar { flex-wrap: wrap; gap: 10px 12px; } #row, #hist { order: -1; flex: 0 0 100%; }
+  .read { max-width: none; padding: 4px 32px 20px; justify-content: flex-start; font-size: 16px; line-height: 1.52; } .read h2 { font-size: 31px; margin-bottom: 8px; } .read p { margin-bottom: 9px; } .read .eq { margin: 2px 0 10px; } .read .eq .katex { font-size: 1.4em; } .next { margin-top: 14px; height: 38px; font-size: 14.5px; } #steps { margin-bottom: 10px; } #steps button { padding: 5px 12px 6px; } #steps .f .katex { font-size: 1.02em; } #steps .why { font-size: 13.5px; }
+}
+@media (max-width: 1130px) { header .quiet { display: none; } }
+@media (max-width: 780px) { header h1 { font-size: 19px; } header { gap: 10px; padding: 0 12px; } .seg button { padding: 0 7px; font-size: 12.5px; } }
+</style>
+</head>
+<body data-view="definition">
+<header><a class="home" href="../">Stochastic Processes</a><h1>Opinion dynamics</h1><div class="seg" id="views" role="group" aria-label="View"><button data-v="definition">Definition</button><button data-v="proof">The martingale</button><button data-v="run">Round by round</button><button data-v="agree">Agreement</button></div><span class="fill"></span><a class="quiet" href="../sir/">SIR example</a><a class="quiet" href="../edge/">Edge exposure</a></header>
+<main>
+  <section class="pane" id="net"><canvas aria-label="The social network. Click an agent to change its first opinion. Drag to turn it."></canvas><div class="tags"></div><div id="key"><span class="one"><i></i>action 1</span><span class="zero"><i></i>action 0</span></div><div id="count"></div><p id="note"></p></section>
+  <section class="pane" id="chart"><canvas aria-label="The martingale. Drag to turn it."></canvas><div class="tags"></div><div id="math"><div class="big" id="m1"></div><div class="mid" id="m2"></div><div class="mid" id="m3"></div></div><article class="read" id="definition"></article><article class="read" id="proof"></article></section>
+</main>
+<footer><h2 id="title"></h2><p id="say"></p><div class="bar"><button class="play" id="play" aria-label="Play"></button><div id="row" role="group" aria-label="The opinions at each time"></div><div id="hist" role="img" aria-label="How many rounds the runs need"></div><button class="soft" id="rerun" title="The same graph and the same private signals, other choices">New run</button><button class="soft" id="start" title="Other private signals W on the same graph">New signals</button><button class="soft" id="graph" title="Another connected graph with 7 agents">New graph</button></div></footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stochastic Processes</title>
+<link rel="stylesheet" href="lib/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/vendor/katex/katex.min.js"></script>
+<style>
+body { min-height: 100%; height: auto; padding: clamp(28px, 6vh, 64px) clamp(20px, 4.4vw, 72px) 40px; background: radial-gradient(120% 80% at 50% 0%, #20271b 0%, var(--page) 60%); }
+h1 { margin: 0 0 clamp(22px, 4.6vh, 46px); font: 300 clamp(44px, 6.6vw, 98px)/1 Newsreader, Georgia, serif; letter-spacing: -.018em; }
+.tiles { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.tile { position: relative; display: block; min-height: clamp(380px, 62vh, 640px); border-radius: 8px; overflow: hidden; background: radial-gradient(100% 90% at 50% 40%, #1d2419 0%, var(--window) 72%); box-shadow: 0 0 0 1px var(--edge); transition: box-shadow .3s, transform .5s var(--ease); }
+.tile:hover { box-shadow: 0 0 0 1px rgba(246,243,236,.34), 0 30px 60px -34px #000; transform: translateY(-3px); } .tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; } .tile .tags { visibility: hidden; }
+.tile .half { position: absolute; left: 0; right: 0; } .tile .half:nth-child(1) { top: 0; height: 54%; } .tile .half:nth-child(2) { top: 49%; bottom: 116px; } .tile .whole { position: absolute; inset: 0 0 92px; }
+.tile .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 26px 24px; background: linear-gradient(to top, var(--window) 46%, transparent); } .tile h2 { margin: 0; font: 300 36px/1.1 Newsreader, Georgia, serif; } .tile p { margin: 7px 0 0; min-height: 3em; font-size: 15px; color: var(--ink2); }
+@media (max-width: 1180px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Stochastic Processes</h1>
+<nav class="tiles">
+  <a class="tile" href="sir/" id="sir"><div class="whole"><canvas></canvas><div class="tags"></div></div><div class="name"><h2>SIR example</h2><p>Three states, and what their complex eigenvectors do</p></div></a>
+  <a class="tile" href="edge/" id="edge"><div class="half"><canvas></canvas><div class="tags"></div></div><div class="half"><canvas></canvas><div class="tags"></div></div><div class="name"><h2>Edge exposure</h2><p>A random graph, one pair at a time, with the Doob martingale</p></div></a>
+  <a class="tile" href="opinion/" id="opinion"><div class="half"><canvas></canvas><div class="tags"></div></div><div class="half"><canvas></canvas><div class="tags"></div></div><div class="name"><h2>Opinion dynamics</h2><p>Agents that copy their neighbors, and the martingale of the voter model</p></div></a>
+</nav>
+<script type="module">
+import { Stage } from './lib/stage.js';
+import { EigenScene } from './sir/js/eigen.js';
+import { HW, model } from './sir/js/math.js';
+import { F, M, PAIRS, expose, distribution, mean, colourings, random } from './edge/js/math.js';
+import { GraphScene, phase } from './edge/js/graph.js';
+import { HillScene } from './edge/js/hill.js';
+import { FIRST, ahead, following, network, run } from './opinion/js/math.js';
+import { NetworkScene, phase as round } from './opinion/js/network.js';
+import { ChartScene } from './opinion/js/chart.js';
+const still = new URLSearchParams(location.search).has('still'), open = (box, pad) => new Stage(box.querySelector('canvas'), box.querySelector('.tags'), { still, pad }), none = { top: 0, bottom: 0, left: 0 };
+const sir = open(document.querySelector('#sir .whole'), none), [left, right] = [...document.querySelectorAll('#edge .half')].map(b => open(b, none)), plane = new EigenScene(), graph = new GraphScene(), hill = new HillScene(), chain = model(HW.rate, HW.fwd);
+const [above, below] = [...document.querySelectorAll('#opinion .half')].map(b => open(b, none)), people = new NetworkScene(), chart = new ChartScene(), net = network(FIRST); let votes, dist, when = still ? 8.42 : 0, rest = 0, draw = 4;
+function vote() { votes = run(net, 5, draw); dist = votes.S.slice(0, -1).map(s => ahead(net, s)); }
+vote();
+let seed = 424, g, t = still ? 9.42 : 0, T = still ? 0.5 : 0, wait = 0, last = 0, fresh = true;
+function next() { const r = random(seed), bits = PAIRS.map(() => r() < 0.5), C = expose(F.chromatic.table, bits), D = C.here.map(c => distribution(c, 0.5)), O = C.other.map(c => c && distribution(c, 0.5)); g = { bits, colour: colourings(bits), D, O, m: D.map(mean), other: O.map(d => (d ? mean(d) : 0)) }; fresh = true; }
+next();
+function tick(ms) {
+  const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+  if (!still) { T = (T + dt * chain.turn / 9) % chain.turn; if (t < M) t = Math.min(M, t + dt * 0.6); else if ((wait += dt) > 3) { wait = 0; t = 0; seed = (seed * 48271 + 11) % 2147483647; next(); } if (when < votes.T) when = Math.min(votes.T, when + dt * 0.46); else if ((rest += dt) > 3) { rest = 0; when = 0; do { draw = following(draw); vote(); } while (votes.T < 5 || votes.T > 24); } }
+  sir.begin(); const cam = plane.draw(sir, chain, { tile: true, v: T, T, dt }); sir.end({ ...cam, w: 13.4, h: 11.6, az: cam.az + 0.16 * Math.sin(ms / 7000) * !still }, dt);
+  const i = phase(t).i, o = { t, dt, p: 0.5, kind: 'chromatic', palette: true, ...g, colour: g.colour[i < M && phase(t).u > 0.76 ? i + 1 : i], many: false, crowd: null, word: '', x0: '', fresh }; fresh = false;
+  for (const [s, scene] of [[left, graph], [right, hill]]) { s.begin(); s.end(scene.draw(s, o), dt); }
+  const ph = round(when, votes.T), shared = { net, dt, ph }; above.begin(); above.end(people.draw(above, { ...shared, view: 'run', state: votes.S[ph.turned ? ph.i + 1 : ph.i], from: votes.S[ph.i], pick: votes.picks[ph.i], home: 1 }), dt); below.begin(); below.end(chart.draw(below, { ...shared, run: votes, ahead: dist, many: false, crowd: null, plain: true, x0: '' }), dt); requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIR example</title>
+<link rel="stylesheet" href="../lib/vendor/katex/katex.min.css">
+<script src="../lib/vendor/katex/katex.min.js"></script>
+<style>
+@font-face { font-family: Geist; font-weight: 400; src: url(../lib/fonts/geist-latin-400-normal.woff2); }
+@font-face { font-family: Geist; font-weight: 500; src: url(../lib/fonts/geist-latin-500-normal.woff2); }
+@font-face { font-family: 'Geist Mono'; src: url(../lib/fonts/geist-mono-latin-400-normal.woff2); }
+@font-face { font-family: Newsreader; font-weight: 300; src: url(../lib/fonts/newsreader-latin-300-normal.woff2); }
+:root { --page: #1b2016; --window: #141811; --ink: #f6f3ec; --ink2: rgba(246,243,236,.76); --ink3: rgba(246,243,236,.52); --edge: rgba(246,243,236,.13); --wash: rgba(246,243,236,.07); --gold: #eac77d; --one: #6fd0c6; --i: #b9a0ee; --S: #86bbea; --I: #f08a6c; --R: #cfd6c0; --ease: cubic-bezier(.16,1,.3,1); color-scheme: dark; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; background: var(--page); color: var(--ink); font: 14px/1.5 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.katex { font-size: 1.12em; } b { font-family: KaTeX_Math; font-style: italic; font-weight: 400; font-size: 1.25em; }
+header { flex: none; display: flex; align-items: center; gap: 26px; height: 58px; padding: 0 20px 0 24px; }
+header .home { font: 300 18px/1 Newsreader, Georgia, serif; color: var(--ink2); white-space: nowrap; transition: color .16s; } header .home:hover { color: var(--ink); }
+header h1 { margin: 0; font: 300 25px/1 Newsreader, Georgia, serif; letter-spacing: -.01em; white-space: nowrap; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 6px; background: var(--wash); } .seg button { height: 28px; padding: 0 13px; border-radius: 4px; font-size: 13px; color: var(--ink2); white-space: nowrap; transition: background .16s, color .16s; }
+.seg button:hover { color: var(--ink); } .seg button[aria-pressed=true] { background: var(--ink); color: var(--page); }
+.fill { flex: 1; } .quiet { font-size: 13px; color: var(--ink2); border-bottom: 1px solid var(--edge); white-space: nowrap; } .quiet:hover { color: var(--ink); border-color: var(--ink); }
+main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 12px 12px; }
+.window { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 6px; background: radial-gradient(120% 90% at 55% 38%, #1a2017 0%, var(--window) 62%); }
+.window canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .window canvas[hidden] { display: none; }
+#tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 15px; line-height: 1.2; will-change: transform; text-shadow: 0 0 6px var(--window), 0 0 3px var(--window), 0 0 12px var(--window); } .tag b { font-size: 21px; } .tag .val { margin-left: 5px; font-size: .92em; }
+.chain { position: absolute; left: 12px; top: 12px; width: 236px; padding: 12px 14px 13px; border-radius: 6px; background: rgba(27,32,22,.78); border: 1px solid var(--edge); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.chain .row { display: grid; grid-template-columns: 1fr 52px; align-items: center; column-gap: 8px; } .chain .from { margin-top: 11px; } .chain .from:first-child { margin-top: 0; } .chain label { color: var(--ink2); font-size: 13px; } .chain .val { text-align: right; }
+.chain input[type=text] { width: 52px; height: 22px; padding: 0 5px; text-align: right; font: 16px KaTeX_Main, serif; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 4px; } .chain input[type=text]:hover, .chain input[type=text]:focus { border-color: var(--edge); background: var(--wash); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: none; cursor: pointer; --c: var(--ink); --f: 50%; } input[type=range]::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(to right, var(--c) var(--f), rgba(246,243,236,.2) var(--f)); } input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--c); transition: transform .14s; } input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); } input[type=range]::-moz-range-track { height: 2px; background: rgba(246,243,236,.2); } input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--c); }
+.go { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--ink2); } .go .katex { font-size: 1.05em; }
+.sets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--edge); } .sets button { height: 25px; padding: 0 9px; border-radius: 4px; background: var(--wash); font-size: 12.5px; color: var(--ink2); } .sets button:hover { color: var(--ink); } .sets button[aria-pressed=true] { background: rgba(246,243,236,.2); color: var(--ink); }
+.starts { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 13px; color: var(--ink2); } .starts .seg button { height: 22px; padding: 0 9px; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 46px 20px 14px; background: linear-gradient(to top, var(--window) 58%, transparent); pointer-events: none; } .foot > * { pointer-events: auto; }
+.foot h2 { margin: 0; font: 300 25px/1.15 Newsreader, Georgia, serif; } #say { max-width: 800px; min-height: 48px; margin: 5px 0 0; font-size: 15.5px; line-height: 1.55; color: rgba(246,243,236,.93); text-wrap: pretty; } #say .katex { font-size: 1.1em; }
+.clock { display: flex; align-items: center; gap: 14px; margin-top: 9px; } .clock .play { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--page); display: grid; place-items: center; } .clock .play svg { width: 13px; height: 13px; fill: currentColor; } .clock label { flex: none; color: var(--ink2); font-size: 13px; } #t { --c: var(--gold); flex: 1; min-width: 60px; } #val { flex: none; min-width: 86px; font-size: 15px; text-align: right; } .clock[hidden] { display: none; }
+.steps { display: flex; gap: 3px; flex: none; } .steps button { width: 25px; height: 25px; border-radius: 4px; font: 14px KaTeX_Main, serif; color: var(--ink3); } .steps button:hover { background: var(--wash); color: var(--ink); } .steps button[aria-pressed=true] { background: rgba(246,243,236,.18); color: var(--ink); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; } .switch { display: inline-flex; align-items: center; gap: 9px; color: var(--ink2); font-size: 13px; } .switch i { position: relative; width: 32px; height: 18px; border-radius: 9px; background: rgba(246,243,236,.2); transition: background .2s; } .switch i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform .25s var(--ease); } .switch[aria-checked=true] i { background: #8d7640; } .switch[aria-checked=true] i::after { transform: translateX(14px); } .switch[hidden] { display: none; }
+aside { flex: none; width: 388px; overflow-y: auto; padding: 2px 8px 8px 6px; scrollbar-width: none; } aside::-webkit-scrollbar { display: none; }
+.eq { padding: 7px 10px; border-radius: 5px; opacity: .58; transition: opacity .4s, background .4s; } .eq.lit { opacity: 1; background: var(--wash); } .eq .katex { font-size: 1.1em; } .eq .two { margin-top: 5px; } button.eq { display: block; width: 100%; text-align: left; } button.eq:hover { opacity: .9; } .eq small { display: block; margin-bottom: 1px; font-size: 12.5px; color: var(--ink2); } .eq .more { margin-top: 5px; } .k-one { color: var(--one); } .k-i { color: var(--i); }
+.plot { margin-top: 12px; padding: 0 4px 0 6px; } .plot h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-weight: 500; font-size: 13.5px; } .plot h3 em { font-style: normal; } .plot h3 span { font-weight: 400; color: var(--ink2); } .plot canvas { display: block; width: 100%; height: clamp(178px, 27vh, 280px); } .now { display: flex; gap: 16px; margin: 4px 0 0 34px; font: 15px KaTeX_Main, serif; } .now i { font-family: KaTeX_Math; font-style: italic; margin-right: 5px; }
+.part { margin-top: 9px; } .part .plot canvas { height: 84px; } .part.last .plot canvas { height: 98px; } .sum { display: flex; align-items: baseline; gap: 6px; margin: 0 0 3px 34px; font: 15px KaTeX_Main, serif; font-variant-numeric: tabular-nums; } .sum .g { color: var(--gold); } .part .pickme { opacity: .6; } .key p { flex-basis: 100%; margin: 2px 0 0; } .eq .note { margin-top: 5px; font-size: 12.5px; color: var(--ink2); } .eq .st { line-height: 2.05; } .pieces > div { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; padding: 5px 0; } .pieces > div > span:first-child:not(.katex) { font-size: 13.5px; } .plot h3 .seg button { height: 22px; padding: 0 9px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0 40px; font-size: 13px; color: var(--ink2); } .key .katex { font-size: 1.02em; }
+@media (max-width: 1080px) { aside { width: 330px; } } @media (max-width: 860px) { html, body { overflow: auto; height: auto; } main { flex-direction: column; } .window { flex: none; height: 86vh; } aside { width: 100%; } header { flex-wrap: wrap; height: auto; padding: 12px; gap: 10px; } .chain { width: 200px; } }
+#tune, #notes { display: none; } .pattern #chain, .pattern aside { display: none; } .pattern #tune, .pattern #notes { display: block; } .pattern #steps { display: none; } .pattern #gl { cursor: default !important; }
+#tune .row { grid-template-columns: 1fr 56px; } #tune input[type=text] { width: 56px; }
+#notes { position: absolute; right: 12px; top: 12px; padding: 11px 14px 13px; border-radius: 6px; background: rgba(20,24,17,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); pointer-events: none; font-size: 14.5px; } .pattern .clock label { min-width: 38px; } #notes .two { margin-top: 10px; }
+.pattern #val { min-width: 150px; display: flex; justify-content: flex-end; gap: 14px; } .zoom { color: var(--gold); min-width: 70px; }
+@media (max-width: 1130px) { header .quiet + .quiet { display: none; } } @media (max-width: 1000px) { header { gap: 14px; } .seg button { padding: 0 9px; } } @media (max-width: 860px) { header { gap: 8px; } header h1 { font-size: 22px; } header .home { font-size: 16px; } } @media (max-width: 780px) { .pattern header .quiet { display: none; } }
+@media (max-width: 900px) { html, body.pattern { height: 100%; overflow: hidden; } .pattern main { flex: 1; } .pattern .window { flex: 1; height: auto; } }
+</style>
+</head>
+<body>
+<header><a class="home" href="../">Stochastic Processes</a><h1>SIR example</h1><div class="seg" id="views" role="group" aria-label="View"><button data-v="chain">The chain</button><button data-v="eigen">Eigenvectors</button><button data-v="cos">cos and sin</button><button data-v="pattern">The pattern</button></div><span class="fill"></span><a class="quiet" href="../edge/">Edge exposure</a><a class="quiet" href="../opinion/">Opinion dynamics</a></header>
+<main>
+  <section class="window"><canvas id="gl" aria-label="3D view. Drag to turn it."></canvas><canvas id="flat" hidden></canvas><div id="tags"></div><div class="chain" id="chain"></div><div class="chain" id="tune"></div><div id="notes"></div>
+    <div class="foot"><div class="head"><h2 id="title"></h2><button class="switch" id="shrink" role="switch" hidden><span>Shrinking</span><i></i></button></div><p id="say"></p>
+      <div class="clock"><button class="play" id="play" aria-label="Play"></button><label for="t" id="var"></label><input type="range" id="t" min="0" max="1" step="any"><span id="val"></span><div class="steps" id="steps"></div></div></div></section>
+  <aside id="side"></aside>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

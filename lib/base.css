@@ -1,0 +1,21 @@
+/* Shared by every page: fonts, colours, the top bar, buttons and sliders. */
+@font-face { font-family: Geist; font-weight: 400; src: url(fonts/geist-latin-400-normal.woff2); }
+@font-face { font-family: Geist; font-weight: 500; src: url(fonts/geist-latin-500-normal.woff2); }
+@font-face { font-family: 'Geist Mono'; src: url(fonts/geist-mono-latin-400-normal.woff2); }
+@font-face { font-family: Newsreader; font-weight: 300; src: url(fonts/newsreader-latin-300-normal.woff2); }
+:root { --page: #1b2016; --window: #141811; --ink: #f6f3ec; --ink2: rgba(246,243,236,.76); --ink3: rgba(246,243,236,.52); --edge: rgba(246,243,236,.13); --wash: rgba(246,243,236,.07); --gold: #eac77d; --yes: #6fd0c6; --no: #f2765a; --ease: cubic-bezier(.16,1,.3,1); color-scheme: dark; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; background: var(--page); color: var(--ink); font: 14px/1.5 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.katex { font-size: 1.12em; }
+header { flex: none; display: flex; align-items: center; gap: 24px; height: 58px; padding: 0 22px 0 24px; white-space: nowrap; }
+header .home { font: 300 18px/1 Newsreader, Georgia, serif; color: var(--ink2); transition: color .16s; } header .home:hover { color: var(--ink); }
+header h1 { margin: 0; font: 300 25px/1 Newsreader, Georgia, serif; letter-spacing: -.01em; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 6px; background: var(--wash); } .seg button { height: 28px; padding: 0 13px; border-radius: 4px; font-size: 13px; color: var(--ink2); white-space: nowrap; transition: background .16s, color .16s; }
+.seg button:hover { color: var(--ink); } .seg button[aria-pressed=true] { background: var(--ink); color: var(--page); }
+.fill { flex: 1; } .quiet { font-size: 13px; color: var(--ink2); border-bottom: 1px solid var(--edge); } .quiet:hover { color: var(--ink); border-color: var(--ink); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: none; cursor: pointer; --c: var(--ink); --f: 50%; } input[type=range]::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(to right, var(--c) var(--f), rgba(246,243,236,.2) var(--f)); } input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--c); transition: transform .14s; } input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.18); } input[type=range]::-moz-range-track { height: 2px; background: rgba(246,243,236,.2); } input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--c); }
+.play { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--page); display: grid; place-items: center; transition: transform .16s var(--ease); } .play:hover { transform: scale(1.05); } .play svg { width: 13px; height: 13px; fill: currentColor; }
+.tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 15px; line-height: 1.2; will-change: transform; }
